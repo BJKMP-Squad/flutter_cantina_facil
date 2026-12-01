@@ -1,0 +1,22 @@
+[
+  {
+    "id_aluno": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+    "nome_aluno": "Lucas Silva",
+    "unidade": "E.M. Girassol",
+    "serie": "3º ano",
+    "ativo": true,
+    "saldo": 28.5,
+    "meta_saldo": 50,
+    "limite_saldo_baixo": 10
+  },
+  {
+    "id_aluno": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
+    "nome_aluno": "Sofia Silva",
+    "unidade": "E.M. Girassol",
+    "serie": "1º ano",
+    "ativo": false,
+    "saldo": "0.00",
+    "meta_saldo": "50.00",
+    "limite_saldo_baixo": "10.00"
+  }
+]
