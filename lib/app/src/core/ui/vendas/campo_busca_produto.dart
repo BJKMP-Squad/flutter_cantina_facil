@@ -1,14 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/widget_previews.dart';
 
 import 'venda_cores.dart';
 
 class CampoBuscaProduto extends StatelessWidget {
-  const CampoBuscaProduto({
-    super.key,
-    this.controller,
-    this.onChanged,
-  });
+  const CampoBuscaProduto({super.key, this.controller, this.onChanged});
 
   final TextEditingController? controller;
   final ValueChanged<String>? onChanged;
@@ -25,10 +21,7 @@ class CampoBuscaProduto extends StatelessWidget {
       onChanged: onChanged,
       textInputAction: TextInputAction.search,
       cursorColor: VendaCores.primary,
-      style: const TextStyle(
-        color: VendaCores.vendaTexto,
-        fontSize: 15,
-      ),
+      style: const TextStyle(color: VendaCores.vendaTexto, fontSize: 15),
       decoration: InputDecoration(
         hintText: 'Buscar por código ou nome',
         hintStyle: const TextStyle(color: VendaCores.vendaTextoSecundario),
@@ -47,10 +40,7 @@ class CampoBuscaProduto extends StatelessWidget {
         border: borda,
         enabledBorder: borda,
         focusedBorder: borda.copyWith(
-          borderSide: const BorderSide(
-            color: VendaCores.primary,
-            width: 1.5,
-          ),
+          borderSide: const BorderSide(color: VendaCores.primary, width: 1.5),
         ),
       ),
     );

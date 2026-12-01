@@ -1,0 +1,12 @@
+[
+  {
+    "id_produto": "cccccccc-cccc-cccc-cccc-cccccccccccc",
+    "nome": "Cupcake de Chocolate",
+    "emoji": "🧁"
+  },
+  {
+    "id_produto": "dddddddd-dddd-dddd-dddd-dddddddddddd",
+    "nome": "Suco de Laranja",
+    "emoji": null
+  }
+]

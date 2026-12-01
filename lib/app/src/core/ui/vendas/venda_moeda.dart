@@ -2,7 +2,7 @@ String formatarReais(int centavos) {
   final valor = centavos.abs();
   final inteiro = (valor ~/ 100).toString().replaceAllMapped(
     RegExp(r'\B(?=(\d{3})+(?!\d))'),
-        (_) => '.',
+    (_) => '.',
   );
   final decimal = (valor % 100).toString().padLeft(2, '0');
   final sinal = centavos < 0 ? '-' : '';

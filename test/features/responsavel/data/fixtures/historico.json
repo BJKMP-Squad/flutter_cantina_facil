@@ -1,0 +1,40 @@
+{
+  "total_gasto": 17.5,
+  "quantidade_compras": 2,
+  "compras": [
+    {
+      "id_venda": "eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee",
+      "data": "2026-11-30T17:05:00+00:00",
+      "id_aluno": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+      "nome_aluno": "Lucas Silva",
+      "unidade": "E.M. Girassol",
+      "total": 13.5,
+      "itens": [
+        {
+          "produto": "Cupcake de Chocolate",
+          "emoji": "🧁",
+          "quantidade": 2,
+          "preco_unitario": 6.75,
+          "total": 13.5
+        }
+      ]
+    },
+    {
+      "id_venda": "ffffffff-ffff-ffff-ffff-ffffffffffff",
+      "data": "2026-11-29T12:00:00+00:00",
+      "id_aluno": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
+      "nome_aluno": "Sofia Silva",
+      "unidade": "E.M. Girassol",
+      "total": 4.0,
+      "itens": [
+        {
+          "produto": "Suco de Laranja",
+          "emoji": null,
+          "quantidade": 1,
+          "preco_unitario": 4.0,
+          "total": 4.0
+        }
+      ]
+    }
+  ]
+}

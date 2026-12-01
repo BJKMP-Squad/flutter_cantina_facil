@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/widget_previews.dart';
 
 import 'venda_cores.dart';
@@ -31,27 +31,24 @@ class BotaoFinalizarVenda extends StatelessWidget {
           shadowColor: Colors.transparent,
           minimumSize: const Size(0, 48),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          textStyle: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-          ),
+          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
         ),
         child: isLoading
             ? const SizedBox.square(
-          dimension: 20,
-          child: CircularProgressIndicator(
-            color: Colors.white,
-            strokeWidth: 2,
-            semanticsLabel: 'Finalizando venda',
-          ),
-        )
+                dimension: 20,
+                child: CircularProgressIndicator(
+                  color: Colors.white,
+                  strokeWidth: 2,
+                  semanticsLabel: 'Finalizando venda',
+                ),
+              )
             : Text(
-          'Finalizar venda – ${formatarReais(totalEmCentavos)}',
-          textAlign: TextAlign.center,
-        ),
+                'Finalizar venda – ${formatarReais(totalEmCentavos)}',
+                textAlign: TextAlign.center,
+              ),
       ),
     );
   }

@@ -33,6 +33,14 @@ migrate_working_dir/
 /build/
 /coverage/
 
+# Ambiente (nunca commitar credenciais)
+.env
+.env.*
+!.env.example
+
+# Widget Previewer
+.widget_preview/
+
 # Symbolication related
 app.*.symbols
 
