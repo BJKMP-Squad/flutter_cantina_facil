@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 
-import '../../core/ui/vendas/botao_finalizar_venda.dart';
+import '../../core/ui/vendas/botao_pagamento.dart';
 import '../../core/ui/vendas/botao_trocar_cliente.dart';
 import '../../core/ui/vendas/campo_busca_produto.dart';
 import '../../core/ui/vendas/campo_carrinho.dart';
-import '../../core/ui/vendas/campo_forma_pagamento.dart';
 import '../../core/ui/vendas/selecao_produto.dart';
 import '../../core/ui/vendas/seletor_quantidade.dart';
 import '../../core/ui/vendas/venda_cores.dart';
 import '../../core/ui/vendas/venda_moeda.dart';
+import 'tela_pagamento.dart';
 
 typedef _Produto = ({
 String codigo,
@@ -41,11 +41,28 @@ class _TelaVendaState extends State<TelaVenda> {
 
   final Map<String, int> _quantidades = {};
   String _busca = '';
-  FormaPagamento _pagamento = FormaPagamento.credito;
+  bool _abrindoPagamento = false;
+
+  List<ItemCarrinho> get _itensCarrinho => [
+    for (final produto in _produtos)
+      if ((_quantidades[produto.codigo] ?? 0) > 0)
+        ItemCarrinho(
+          nome: produto.nome,
+          quantidade: _quantidades[produto.codigo]!,
+          valorUnitarioEmCentavos: produto.valorEmCentavos,
+        ),
+  ];
+
+  int _calcularTotal(List<ItemCarrinho> itens) {
+    return itens.fold<int>(
+      0,
+          (soma, item) => soma + item.subtotalEmCentavos,
+    );
+  }
 
   void _alterarQuantidade(String codigo, int quantidade) {
     setState(() {
-      if (quantidade == 0) {
+      if (quantidade <= 0) {
         _quantidades.remove(codigo);
       } else {
         _quantidades[codigo] = quantidade;
@@ -53,16 +70,33 @@ class _TelaVendaState extends State<TelaVenda> {
     });
   }
 
-  Widget _painel({required Widget child}) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: VendaCores.vendaSuperficie,
-        border: Border.all(color: VendaCores.vendaBorda),
-        borderRadius: BorderRadius.circular(16),
+  Future<void> _abrirPagamento() async {
+    if (_abrindoPagamento) return;
+
+    final totalAtual = _calcularTotal(_itensCarrinho);
+    if (totalAtual <= 0) return;
+
+    FocusScope.of(context).unfocus();
+    setState(() => _abrindoPagamento = true);
+
+    final saldoAposVenda = await Navigator.of(context).push<int>(
+      MaterialPageRoute<int>(
+        builder: (_) => TelaPagamento(
+          nomeCliente: widget.nomeCliente,
+          saldoEmCentavos: widget.saldoEmCentavos,
+          totalEmCentavos: totalAtual,
+        ),
       ),
-      child: child,
     );
+
+    if (!mounted) return;
+
+    if (saldoAposVenda == null) {
+      setState(() => _abrindoPagamento = false);
+      return;
+    }
+
+    Navigator.of(context).pop<int>(saldoAposVenda);
   }
 
   @override
@@ -73,24 +107,8 @@ class _TelaVendaState extends State<TelaVenda> {
           produto.codigo.toLowerCase().contains(_busca),
     );
 
-    final itens = [
-      for (final produto in _produtos)
-        if (_quantidades.containsKey(produto.codigo))
-          ItemCarrinho(
-            nome: produto.nome,
-            quantidade: _quantidades[produto.codigo]!,
-            valorUnitarioEmCentavos: produto.valorEmCentavos,
-          ),
-    ];
-
-    final total = itens.fold<int>(
-      0,
-          (soma, item) => soma + item.subtotalEmCentavos,
-    );
-
-    final usaCredito = _pagamento == FormaPagamento.credito;
-    final saldoInsuficiente = usaCredito && total > widget.saldoEmCentavos;
-    final podeFinalizar = itens.isNotEmpty && !saldoInsuficiente;
+    final itens = _itensCarrinho;
+    final total = _calcularTotal(itens);
 
     return Scaffold(
       backgroundColor: VendaCores.vendaFundo,
@@ -103,6 +121,7 @@ class _TelaVendaState extends State<TelaVenda> {
         ),
       ),
       body: SafeArea(
+        bottom: false,
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
@@ -115,74 +134,7 @@ class _TelaVendaState extends State<TelaVenda> {
               ),
             ),
             const SizedBox(height: 16),
-            _painel(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      CircleAvatar(
-                        backgroundColor: VendaCores.primary,
-                        foregroundColor: Colors.white,
-                        child: Text(widget.nomeCliente[0]),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              widget.nomeCliente,
-                              style: const TextStyle(
-                                color: VendaCores.vendaTexto,
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            Text(
-                              widget.turmaCliente,
-                              style: const TextStyle(
-                                color: VendaCores.vendaTextoSecundario,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Flexible(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            const Text(
-                              'Saldo disponível',
-                              textAlign: TextAlign.end,
-                              style: TextStyle(
-                                color: VendaCores.vendaTextoSecundario,
-                                fontSize: 12,
-                              ),
-                            ),
-                            Text(
-                              formatarReais(widget.saldoEmCentavos),
-                              textAlign: TextAlign.end,
-                              style: const TextStyle(
-                                color: VendaCores.primary,
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  const Divider(color: VendaCores.vendaBorda),
-                  BotaoTrocarCliente(
-                    onPressed: () => Navigator.of(context).pop(),
-                  ),
-                ],
-              ),
-            ),
+            _painelCliente(),
             const SizedBox(height: 12),
             _painel(
               child: Column(
@@ -220,35 +172,141 @@ class _TelaVendaState extends State<TelaVenda> {
             ),
             const SizedBox(height: 12),
             CampoCarrinho(itens: itens),
-            const SizedBox(height: 12),
-            CampoFormaPagamento(
-              selecionada: _pagamento,
-              onChanged: (forma) => setState(() => _pagamento = forma),
-            ),
-            if (saldoInsuficiente)
-              const Padding(
-                padding: EdgeInsets.only(top: 8),
-                child: Text(
-                  'Saldo insuficiente. Escolha outra forma de pagamento '
-                      'ou ajuste o carrinho.',
-                  style: TextStyle(color: VendaCores.primary),
-                ),
-              ),
-            const SizedBox(height: 12),
-            BotaoFinalizarVenda(
-              totalEmCentavos: total,
-              onPressed: podeFinalizar
-                  ? () {
-                final saldoAposVenda = usaCredito
-                    ? widget.saldoEmCentavos - total
-                    : widget.saldoEmCentavos;
-                Navigator.of(context).pop<int>(saldoAposVenda);
-              }
-                  : null,
-            ),
           ],
         ),
       ),
+      bottomNavigationBar: Material(
+        color: VendaCores.vendaSuperficie,
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    const Expanded(
+                      child: Text(
+                        'Total',
+                        style: TextStyle(
+                          color: VendaCores.vendaTexto,
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Flexible(
+                      child: Text(
+                        formatarReais(total),
+                        textAlign: TextAlign.end,
+                        style: const TextStyle(
+                          color: VendaCores.primary,
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                BotaoPagamento(
+                  onPressed: total <= 0 || _abrindoPagamento
+                      ? null
+                      : _abrirPagamento,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _painelCliente() {
+    final nome = widget.nomeCliente.trim();
+
+    return _painel(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              CircleAvatar(
+                backgroundColor: VendaCores.primary,
+                foregroundColor: Colors.white,
+                child: Text(nome.isEmpty ? '?' : nome[0].toUpperCase()),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      nome,
+                      style: const TextStyle(
+                        color: VendaCores.vendaTexto,
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Text(
+                      widget.turmaCliente,
+                      style: const TextStyle(
+                        color: VendaCores.vendaTextoSecundario,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    const Text(
+                      'Saldo disponível',
+                      textAlign: TextAlign.end,
+                      style: TextStyle(
+                        color: VendaCores.vendaTextoSecundario,
+                        fontSize: 12,
+                      ),
+                    ),
+                    Text(
+                      formatarReais(widget.saldoEmCentavos),
+                      textAlign: TextAlign.end,
+                      style: const TextStyle(
+                        color: VendaCores.primary,
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const Divider(color: VendaCores.vendaBorda),
+          BotaoTrocarCliente(
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _painel({required Widget child}) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: VendaCores.vendaSuperficie,
+        border: Border.all(color: VendaCores.vendaBorda),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: child,
     );
   }
 
