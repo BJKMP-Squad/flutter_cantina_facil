@@ -1,16 +1,15 @@
 import 'package:flutter/material.dart';
+
 import 'package:flutter_cantina_facil/app/src/core/ui/app_colors.dart';
 
-
-
 /// Estrutura padrão das telas internas: fundo bege, seta de voltar,
-/// título em grená e subtítulo opcional (igual às telas do app).
-class AppTelaBase extends StatelessWidget {
+/// título em grená e subtítulo opcional.
+class AppTelaInterna extends StatelessWidget {
   final String titulo;
   final String? subtitulo;
   final Widget child;
 
-  const AppTelaBase({
+  const AppTelaInterna({
     super.key,
     required this.titulo,
     required this.child,

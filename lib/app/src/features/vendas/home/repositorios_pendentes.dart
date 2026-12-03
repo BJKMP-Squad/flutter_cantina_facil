@@ -1,11 +1,11 @@
-import '../../estoque/estoque_repository.dart';
-import '../../estoque/produto_estoque.dart';
-import '../../historico_vendas/historico_vendas_repository.dart';
-import '../../historico_vendas/venda_historico.dart';
-import '../../recarga/aluno_carteira.dart';
-import '../../recarga/recarga_repository.dart';
-import '../../unidade/unidade.dart';
-import '../../unidade/unidade_repository.dart';
+import 'package:flutter_cantina_facil/app/src/features/vendas/estoque/estoque_repository.dart';
+import 'package:flutter_cantina_facil/app/src/features/vendas/estoque/produto_estoque.dart';
+import 'package:flutter_cantina_facil/app/src/features/vendas/historico_vendas/historico_vendas_repository.dart';
+import 'package:flutter_cantina_facil/app/src/features/vendas/historico_vendas/venda_historico.dart';
+import 'package:flutter_cantina_facil/app/src/features/vendas/recarga/aluno_carteira.dart';
+import 'package:flutter_cantina_facil/app/src/features/vendas/recarga/recarga_repository.dart';
+import 'package:flutter_cantina_facil/app/src/features/vendas/unidade/unidade.dart';
+import 'package:flutter_cantina_facil/app/src/features/vendas/unidade/unidade_repository.dart';
 
 /// Repositórios provisórios: NÃO devolvem dados falsos. Enquanto o serviço
 /// real não for ligado, cada tela mostra "Não foi possível carregar os dados".

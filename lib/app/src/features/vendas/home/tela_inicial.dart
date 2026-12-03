@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/ui/app_colors.dart';
-import '../../estoque/tela_consulta_estoque.dart';
-import '../../historico_vendas/tela_historico_vendas.dart';
-import '../../recarga/tela_recarga.dart';
-import '../../unidade/tela_selecao_unidade.dart';
-import '../../unidade/unidade_controller.dart';
-import '../tela_venda.dart';
-import 'home_dependencias.dart';
-import '../widgets/menu_card.dart';
+import 'package:flutter_cantina_facil/app/src/core/ui/app_colors.dart';
+import 'package:flutter_cantina_facil/app/src/features/vendas/estoque/tela_consulta_estoque.dart';
+import 'package:flutter_cantina_facil/app/src/features/vendas/historico_vendas/tela_historico_vendas.dart';
+import 'package:flutter_cantina_facil/app/src/features/vendas/home/home_dependencias.dart';
+import 'package:flutter_cantina_facil/app/src/features/vendas/home/widgets/menu_card.dart';
+import 'package:flutter_cantina_facil/app/src/features/vendas/recarga/tela_recarga.dart';
+import 'package:flutter_cantina_facil/app/src/features/vendas/tela_busca_cliente.dart';
+import 'package:flutter_cantina_facil/app/src/features/vendas/unidade/tela_selecao_unidade.dart';
+import 'package:flutter_cantina_facil/app/src/features/vendas/unidade/unidade_controller.dart';
 
 class TelaInicial extends StatelessWidget {
   final HomeDependencias dependencias;
@@ -94,8 +94,7 @@ class TelaInicial extends StatelessWidget {
         descricao: 'Realizar uma nova venda',
         icone: Icons.shopping_cart_rounded,
         estilo: MenuCardEstilo.destaque,
-        // Se TelaVenda exigir parâmetros no construtor, informe-os aqui.
-        onTap: () => _abrir(context, const TelaVenda()),
+        onTap: () => _abrir(context, const TelaBuscaCliente()),
       ),
       _ItemMenu(
         titulo: 'Histórico de vendas',

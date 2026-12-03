@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../core/ui/app_botao_contorno.dart';
-import '../../core/ui/app_colors.dart';
-import '../../core/ui/app_estados.dart';
-import '../../core/ui/app_tela_interna.dart';
-import '../../core/utils/formatadores.dart';
-import 'aluno_carteira.dart';
-import 'recarga_repository.dart';
+import 'package:flutter_cantina_facil/app/src/core/ui/app_colors.dart';
+import 'package:flutter_cantina_facil/app/src/core/ui/vendas/app_botao_contorno.dart';
+import 'package:flutter_cantina_facil/app/src/core/ui/vendas/app_estados.dart';
+import 'package:flutter_cantina_facil/app/src/core/ui/vendas/app_tela_interna.dart';
+import 'package:flutter_cantina_facil/app/src/core/utils/formatadores.dart';
+import 'package:flutter_cantina_facil/app/src/features/vendas/recarga/aluno_carteira.dart';
+import 'package:flutter_cantina_facil/app/src/features/vendas/recarga/recarga_repository.dart';
 
 class TelaRecarga extends StatefulWidget {
   final RecargaRepository repository;

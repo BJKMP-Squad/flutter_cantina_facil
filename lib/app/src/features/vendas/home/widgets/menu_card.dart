@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/ui/app_colors.dart';
+import 'package:flutter_cantina_facil/app/src/core/ui/app_colors.dart';
 
 enum MenuCardEstilo { destaque, normal, perigo }
 

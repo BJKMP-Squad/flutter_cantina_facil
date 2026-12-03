@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
-import '../../core/ui/app_campo_busca.dart';
-import '../../core/ui/app_colors.dart';
-import '../../core/ui/app_estados.dart';
-import '../../core/ui/app_tela_interna.dart';
-import '../../core/utils/formatadores.dart';
-import 'historico_vendas_repository.dart';
-import 'venda_historico.dart';
+import 'package:flutter_cantina_facil/app/src/core/ui/app_colors.dart';
+import 'package:flutter_cantina_facil/app/src/core/ui/vendas/app_campo_busca.dart';
+import 'package:flutter_cantina_facil/app/src/core/ui/vendas/app_estados.dart';
+import 'package:flutter_cantina_facil/app/src/core/ui/vendas/app_tela_interna.dart';
+import 'package:flutter_cantina_facil/app/src/core/utils/formatadores.dart';
+import 'package:flutter_cantina_facil/app/src/features/vendas/historico_vendas/historico_vendas_repository.dart';
+import 'package:flutter_cantina_facil/app/src/features/vendas/historico_vendas/venda_historico.dart';
 
 class TelaHistoricoVendas extends StatefulWidget {
   final HistoricoVendasRepository repository;

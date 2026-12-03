@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 
-import '../../core/ui/app_botao_contorno.dart';
-import '../../core/ui/app_campo_busca.dart';
-import '../../core/ui/app_colors.dart';
-import '../../core/ui/app_estados.dart';
-import '../../core/ui/app_tela_interna.dart';
-import '../../core/utils/formatadores.dart';
-import '../unidade/unidade_controller.dart';
-import 'estoque_repository.dart';
-import 'produto_estoque.dart';
+import 'package:flutter_cantina_facil/app/src/core/ui/vendas/app_botao_contorno.dart';
+import 'package:flutter_cantina_facil/app/src/core/ui/vendas/app_campo_busca.dart';
+import 'package:flutter_cantina_facil/app/src/core/ui/app_colors.dart';
+import 'package:flutter_cantina_facil/app/src/core/ui/vendas/app_estados.dart';
+import 'package:flutter_cantina_facil/app/src/core/ui/vendas/app_tela_interna.dart';
+import 'package:flutter_cantina_facil/app/src/core/utils/formatadores.dart';
+import 'package:flutter_cantina_facil/app/src/features/vendas/unidade/unidade_controller.dart';
+import 'package:flutter_cantina_facil/app/src/features/vendas/estoque/estoque_repository.dart';
+import 'package:flutter_cantina_facil/app/src/features/vendas/estoque/produto_estoque.dart';
 
 class TelaConsultaEstoque extends StatefulWidget {
   final EstoqueRepository repository;

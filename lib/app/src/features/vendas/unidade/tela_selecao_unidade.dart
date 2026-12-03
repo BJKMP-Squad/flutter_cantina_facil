@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
-import '../../core/ui/app_button.dart';
-import '../../core/ui/app_colors.dart';
-import '../../core/ui/app_estados.dart';
-import '../../core/ui/app_tela_interna.dart';
-import 'unidade.dart';
-import 'unidade_controller.dart';
-import 'unidade_repository.dart';
+import 'package:flutter_cantina_facil/app/src/core/ui/app_button.dart';
+import 'package:flutter_cantina_facil/app/src/core/ui/app_colors.dart';
+import 'package:flutter_cantina_facil/app/src/core/ui/vendas/app_estados.dart';
+import 'package:flutter_cantina_facil/app/src/core/ui/vendas/app_tela_interna.dart';
+import 'package:flutter_cantina_facil/app/src/features/vendas/unidade/unidade.dart';
+import 'package:flutter_cantina_facil/app/src/features/vendas/unidade/unidade_controller.dart';
+import 'package:flutter_cantina_facil/app/src/features/vendas/unidade/unidade_repository.dart';
 
 class TelaSelecaoUnidade extends StatefulWidget {
   final UnidadeRepository repository;
