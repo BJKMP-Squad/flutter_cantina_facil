@@ -35,8 +35,8 @@ migrate_working_dir/
 
 # Ambiente (nunca commitar credenciais)
 .env
-.env.*
-!.env.example
+.env
+!.env
 
 # Widget Previewer
 .widget_preview/
