@@ -1,128 +1,201 @@
-# Cantina Fácil — Mobile (`flutter_cantina_facil`)
+# Kit de Planejamento — Cantina Fácil
 
-Aplicativo mobile desenvolvido em **Flutter** pela equipe **BJKMP – Squad** (**BJKMP Dev**) para o Projeto Integrador (PI) e para a disciplina de **LDDM (5º Semestre)** do curso de **Desenvolvimento de Sistemas Multiplataforma** da **Fatec Araras**.
+## Aplicativo: autenticação
 
-<p align="center">
-  <img src="https://ik.imagekit.io/wvjuanedn/Sem%20t%C3%ADtulo.jpg" width="420" alt="Banner da Cantina Fácil">
-</p>
+### Executar localmente
 
-## Sobre o Projeto
+Validado com Flutter **3.50.1** e Dart **3.14.0** (incluído no Flutter).
+Confira o SDK selecionado com `flutter --version`.
 
-Inspirada na operação real da **Happy Delícias** em cantinas escolares, a **Cantina Fácil** nasce para resolver gargalos do dia a dia como o controle manual de créditos dos alunos, a dificuldade de acompanhar o consumo e a troca constante de mensagens avulsas com responsáveis.
+Copie `.env.example` para `.env` se ainda não existir e preencha a URL e a
+chave pública do Supabase. O arquivo usa JSON e não deve ser commitado.
 
-A solução reúne em uma única plataforma o acompanhamento para responsáveis e a operação de cantina:
-- **PDV (Ponto de Venda):** localização do aluno, seleção de produtos, registro de vendas e desconto no saldo pré-pago.
-- **Gestão por Unidade:** alternância entre unidades exibindo apenas os produtos vinculados à unidade selecionada.
-- **Acompanhamento do Responsável:** consulta de saldo restante, histórico de compras e acompanhamento de gastos.
+```bash
+flutter pub get
+bash run.sh -d chrome
+```
 
-## Valores da Aplicação
+Para Android, use `bash run.sh -d <id-do-dispositivo>`.
+No VS Code, selecione **Cantina Fácil** em Executar e Depurar e pressione F5;
+essa configuração já passa o `.env` ao Flutter.
 
-- **Transparência:** controle claro de créditos, saldos e histórico de consumo.
-- **Praticidade:** gestão financeira e operacional simplificada no dia a dia.
-- **Segurança:** proteção de dados e confiabilidade nas movimentações.
-- **Comunicação eficiente:** troca ágil de informações entre cantina e responsáveis.
-- **Agilidade:** consulta rápida de saldo e atendimento mais rápido na operação.
-- **Confiabilidade:** redução de falhas comuns em controles manuais.
-- **Organização:** padronização dos processos administrativos e de vendas.
-- **Usabilidade:** interface simples e acessível para diferentes perfis.
-- **Modernização:** digitalização da rotina de cantinas escolares.
+O comando equivalente é `flutter run -d chrome --dart-define-from-file=.env`.
+O Flutter não carrega esse arquivo automaticamente ao executar `flutter run`.
+Após alterar o `.env`, encerre a execução e inicie novamente.
 
-## Arquitetura e Fluxo de Dados
+O aplicativo usa Supabase Auth para cadastro e login por e-mail e senha. O
+cadastro cria um perfil `responsavel`; perfis `operador` e `gestor` só podem
+ser atribuídos por processos administrativos confiáveis. A criação de convites,
+as áreas por papel e a recuperação de senha ainda não estão implementadas.
 
-O aplicativo Flutter comunica-se diretamente com o **Supabase** (Supabase Auth, Data API via PostgREST e PostgreSQL com **Row Level Security — RLS**), sem necessidade de um servidor de API próprio dedicado:
+1. Crie um projeto Supabase e aplique a migration em
+   `supabase/migrations/20261112210000_create_profiles.sql` (ou execute
+   `supabase db push` em um projeto vinculado). Ela cria `cantina_profiles`,
+   separada de eventuais perfis públicos de outros aplicativos, um trigger
+   para novos usuários e RLS para que cada usuário leia apenas seu perfil.
+   Ela também cria perfis para usuários de Auth já existentes.
+   No projeto de laboratório `supabaselab`, o trigger legado de `profiles`
+   exige adicionalmente a correção específica em
+   `supabase/compat/supabaselab_fix_legacy_trigger.sql`; não aplique essa
+   correção a outros projetos sem verificar seu esquema.
+2. Em **Authentication > Providers > Email**, habilite o cadastro por e-mail
+   e a confirmação de e-mail. Configure SMTP apropriado para seu ambiente.
+3. Publique `web/confirmacao.html` no GitHub Pages, na URL
+   `https://bjkmp-squad.github.io/flutter_cantina_facil/confirmacao.html`,
+   e adicione essa URL à lista **Redirect URLs** do Supabase. Se usar outro
+   endereço, autorize-o no Supabase e passe `CONFIRMATION_URL` ao executar o
+   aplicativo. O link de e-mail aponta para o Supabase, que confirma a conta
+   antes de redirecionar à página; o usuário volta ao app e entra manualmente.
+   Não é necessário configurar deep links.
+4. Execute com as credenciais públicas do projeto:
 
-1. O usuário faz login pelo **Supabase Auth**, que valida as credenciais e emite um **token JWT**.
-2. O aplicativo envia requisições REST com o token JWT para a **Data API do Supabase (PostgREST)** (`https://hlsbvsznkbscldncafwr.supabase.co/rest/v1/`).
-3. O **PostgreSQL** aplica as políticas de **RLS** conforme as permissões do usuário e executa a operação.
-4. O resultado retorna pela **API REST** para atualizar o estado (**Riverpod**) e a navegação (**go_router**) no app Flutter.
-
-### Estrutura das Tabelas no PostgreSQL
-- **Organização e Unidades:** `organizacao`, `unidade`, `membros_organizacao`, `membro_unidade`
-- **Perfis, Alunos e Responsáveis:** `cantina_profiles`, `aluno`, `aluno_unidade`, `responsavel_aluno`
-- **Carteira Digital:** `carteira`, `movimentacao_carteira`, `transferencia_carteira`
-- **Catálogo, Estoque e Vendas:** `produto`, `estoque`, `venda`, `itens_venda`, `pagamento_venda`
-
-## Tecnologias Utilizadas
-
-### Linguagens
-- Dart (`SDK ^3.14.0`)
-- Java
-- SQL
-
-### Frameworks, Backend e Banco de Dados
-- Flutter (`flutter_riverpod`, `riverpod_annotation`, `riverpod_generator`, `build_runner`, `go_router`, `supabase_flutter`, `supabase_auth_ui`, `google_fonts`, `url_launcher`, `flutter_launcher_icons`)
-- Supabase (Supabase Auth, Data API / PostgREST, PostgreSQL Functions / RPC, Triggers e Procedures)
-- PostgreSQL (com Row Level Security — RLS)
-
-### Ferramentas de Desenvolvimento e Apoio
-- Git e GitHub
-- Visual Studio Code e Android Studio
-- OpenAPI e OpenCode
-- Figma
-- Claude e Gemini
-
-## Como Executar Localmente
-
-1. **Instale as dependências:**
    ```bash
-   flutter pub get
-Gere os arquivos do Riverpod (se necessário):
+   flutter run --dart-define=SUPABASE_URL=https://SEU_PROJETO.supabase.co \
+     --dart-define=SUPABASE_ANON_KEY=SUA_CHAVE_PUBLICA
+   ```
 
-Bash
-dart run build_runner build --delete-conflicting-outputs
-Configure o Supabase:
-Informe a URL do projeto (https://hlsbvsznkbscldncafwr.supabase.co) e a chave pública (anon key) no arquivo de configuração do app (nunca versione chaves secretas ou credenciais privadas).
+Use somente a chave pública `anon`/publishable no aplicativo, nunca a chave
+`service_role` ou uma chave secreta. O formulário de autenticação é fornecido
+por `supabase_auth_ui` e acessa o cliente Supabase diretamente; estado de sessão
+e perfil são expostos à interface por repositório e providers Riverpod com
+annotations. Após alterar os providers, gere os arquivos novamente com
+`dart run build_runner build`. O logout usa mutations experimentais do Riverpod
+3; a API pode mudar sem atualização de versão principal. O `go_router` protege
+`/conta` e redireciona usuários sem sessão para `/login`.
 
-Execute o aplicativo:
+Kit para conduzir o planejamento do app **Cantina Fácil** e publicar o backlog como um **Kanban no GitHub Projects v2**, com histórias, critérios de aceite, BDD e diagramas Mermaid.
 
-Bash
-flutter run
+> **Usando em sala de aula?** Este repositório é um *template* em `F290-LDDM/cantina-facil-starter`. Clique em **Use this template → Create a new repository** e siga o [`GUIA-COMPARTILHAMENTO.md`](GUIA-COMPARTILHAMENTO.md) para o passo a passo do professor e dos alunos.
 
+## Arquivos
 
-## 👭 Nossa Equipe
+| Arquivo | Para que serve |
+|---|---|
+| `PROMPT.md` | **Prompt mestre.** Contém papel, contrato de interação, 6 rodadas, templates, critérios de qualidade e comandos de publicação. É o arquivo principal. |
+| `.opencode/agents/planejador-cantina.md` | Agente primário do OpenCode que executa o `PROMPT.md` com postura de especialista. |
+| `.opencode/skills/github-projects-kanban/SKILL.md` | Playbook de publicação: labels, milestones, issues, campos, itens, views e verificação. |
+| `.opencode/skills/github-projects-kanban/references/graphql.md` | Receitas GraphQL para campos, views, itens e valores. |
+| `.opencode/skills/github-projects-kanban/scripts/preflight.sh` | Checagem somente leitura do ambiente (não altera nada). |
+| `docs/exemplos/CF-014-acompanhar-status.md` | Exemplo de issue no padrão de qualidade esperado. |
 
-Um grupo unido por um propósito: **transformar conhecimento em impacto**.  
+## Pré-requisitos
 
-<table align="center" style="border-collapse: collapse;">
-  <tr>
-    <td align="center" style="border: none; padding: 10px;">
-      <a href="https://github.com/brunorod07">
-        <img src="https://github.com/brunorod07.png" width="100" style="border-radius:50%"><br>
-        <b>Bruno E. Rodrigues</b><br>
-        <b>Desenvolvedor</b><br>
-      </a>
-    </td>
-    <td align="center" style="border: none; padding: 10px;">
-      <a href="https://github.com/jmcardoso18">
-        <img src="https://github.com/jmcardoso18.png" width="100" style="border-radius:50%"><br>
-        <b>Jamila M. Cardoso</b><br>
-        <b>PO - Backend</b><br>
-      </a>
-    </td>    
-    <td align="center" style="border: none; padding: 10px;">
-      <a href="https://github.com/KaSantos0100">
-        <img src="https://github.com/KaSantos0100.png" width="100" style="border-radius:50%"><br>
-        <b>Karina O. Santos</b><br>
-        <b>Desenvolvedora</b><br>
-      </a>
-    </td>
-    <td align="center" style="border: none; padding: 10px;">
-      <a href="https://github.com/mobmaz">
-        <img src="https://github.com/mobmaz.png" width="100" style="border-radius:50%"><br>
-        <b>Marcos R. Zambom</b><br>
-        <b>Pesquisa Tecnológica</b><br>
-      </a>
-    </td>
-    <td align="center" style="border: none; padding: 10px;">
-      <a href="https://github.com/PatrickFranzini">
-        <img src="https://github.com/PatrickFranzini.png" width="100" style="border-radius:50%"><br>
-        <b>Patrik E. Beck F.</b><br>
-        <b>Documentação</b><br>
-      </a>
-    </td>
-  </tr>
-</table>
+- [OpenCode](https://opencode.ai) instalado (ou outro agente com shell e escrita de arquivos)
+- [GitHub CLI](https://cli.github.com) (`gh`) autenticado
+- `git` e `jq`
+- Escopos `repo` e `project` no token
 
----
+```bash
+gh auth status
+gh auth refresh -h github.com -s project,read:org
+```
 
-<p align="center"> Desenvolvido por BJKMP-Squad - Este é um projeto com fins educacionais </p>
+Verificação rápida:
+
+```bash
+bash .opencode/skills/github-projects-kanban/scripts/preflight.sh
+```
+
+## Como usar
+
+### Opção 1 — Agente (recomendado)
+
+```bash
+opencode
+```
+
+Selecione o agente **`planejador-cantina`** e envie:
+
+```
+Comece o planejamento do Cantina Fácil pela Rodada 1.
+```
+
+### Opção 2 — Prompt em qualquer agente
+
+Copie o conteúdo de `PROMPT.md` em uma sessão com acesso a shell, `git` e `gh`, e envie:
+
+```
+Leia PROMPT.md e comece pela Rodada 1.
+```
+
+### Opção 3 — Skill isolada
+
+Se o plano já existe e você só quer publicar:
+
+```
+Use a skill github-projects-kanban para publicar docs/plano/backlog.json.
+```
+
+## Fluxo
+
+```
+Rodada 1  Produto e escopo          → docs/plano/01-visao.md
+Rodada 2  Técnica e arquitetura     → docs/plano/02-arquitetura.md + 5 diagramas
+Rodada 3  Processo e GitHub         → docs/plano/03-processo.md
+Rodada 4  Plano consolidado         → docs/plano/04-backlog.md + backlog.json
+          gate: "APROVO O PLANO"
+Rodada 5  Dry-run                   → tabela do que será criado
+          gate: "APROVO PUBLICAR"
+Rodada 6  Publicação + verificação  → docs/plano/relatorio-publicacao.md
+```
+
+Nada é criado no GitHub antes do segundo gate.
+
+## O que será gerado no GitHub
+
+- **Labels** de tipo, área, prioridade e tamanho
+- **Milestones** por sprint
+- **Issues** com contexto, regras, critérios de aceite, BDD e notas técnicas
+- **Project v2** com campos `Status`, `Prioridade`, `Tamanho`, `Sprint`, `Área` e `Estimativa`
+- **Views**: Kanban, Backlog, Bugs, Roadmap e Meus itens
+- **Vínculo** projeto ↔ repositório
+- **Relatório** de publicação com contagens e divergências
+
+## Estrutura de saída do planejamento
+
+```
+docs/plano/
+├── 01-visao.md
+├── 02-arquitetura.md
+├── 03-processo.md
+├── 04-backlog.md
+├── backlog.json          # fonte de verdade da publicação
+├── publicacao.jsonl      # log ID → issue → item
+├── relatorio-publicacao.md
+└── issues/
+    ├── CF-001.md
+    └── ...
+```
+
+## Segurança
+
+- O agente **nunca** imprime tokens nem grava credenciais.
+- Comandos de escrita no GitHub só rodam após `APROVO PUBLICAR`.
+- `gh project delete`, `gh repo delete` e `gh api -X DELETE` estão bloqueados no agente.
+- Em caso de duplicidade, o agente para e pede decisão em vez de apagar.
+
+## Personalização
+
+- **Outro produto?** Troque o nome e o backlog sugerido na seção 6 do `PROMPT.md`.
+- **Outro backend?** Ajuste a Rodada 2 e as notas técnicas dos templates.
+- **Outra equipe/processo?** Ajuste a Rodada 3 (capacidade, sprints, colunas).
+- **Sem Project v2 ainda?** O fluxo cria o projeto do zero.
+- **Projeto existente?** Informe o número na Rodada 3; o fluxo reutiliza e só completa o que falta.
+
+## Solução de problemas
+
+| Problema | Solução |
+|---|---|
+| `gh: command not found` | Instale o GitHub CLI e rode `gh auth login` |
+| `missing required scope 'project'` | `gh auth refresh -h github.com -s project,read:org` |
+| `Could not resolve to a ProjectV2` | Confira o número do projeto e o owner |
+| `Resource not accessible by integration` | Autorize o token na organização (SSO) |
+| Issues duplicadas | O agente deve parar; revise `docs/plano/publicacao.jsonl` |
+| Acentos quebrados | Use `--body-file` com arquivo UTF-8 |
+
+## Referências
+
+- [GitHub Projects — documentação](https://docs.github.com/en/issues/planning-and-tracking-with-projects)
+- [GitHub CLI — manual](https://cli.github.com/manual/)
+- [Flutter — documentação](https://docs.flutter.dev/)
+- [Mermaid — sintaxe](https://mermaid.js.org/intro/)
